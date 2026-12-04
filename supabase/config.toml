@@ -1,0 +1,4 @@
+project_id = "wealdone-studio"
+
+[functions.ai-worker]
+verify_jwt = true
