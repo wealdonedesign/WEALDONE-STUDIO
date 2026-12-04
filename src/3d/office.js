@@ -108,11 +108,13 @@ export function createOffice(container, employees, onSelect) {
   // ==========================================
 
   function getFBXAssets() {
-    if (!fbxAssetsPromise) {
-      fbxAssetsPromise = Promise.all([
-        loadFBX('/models/characters/typing.fbx'),
-        loadFBX('/models/characters/walking.fbx'),
-        loadFBX('/models/characters/talking.fbx')
+  if (!fbxAssetsPromise) {
+    const base = import.meta.env.BASE_URL;
+
+    fbxAssetsPromise = Promise.all([
+      loadFBX(`${base}models/characters/typing.fbx`),
+      loadFBX(`${base}models/characters/walking.fbx`),
+      loadFBX(`${base}models/characters/talking.fbx`)
       ])
         .then(([typing, walking, talking]) => {
           return { typing, walking, talking };
@@ -131,11 +133,13 @@ export function createOffice(container, employees, onSelect) {
   // ==========================================
 
   function getWomanFBXAssets() {
-    if (!womanFBXAssetsPromise) {
-      womanFBXAssetsPromise = Promise.all([
-        loadFBX('/models/characters/woman-typing.fbx'),
-        loadFBX('/models/characters/woman-walking.fbx'),
-        loadFBX('/models/characters/woman-talking.fbx')
+  if (!womanFBXAssetsPromise) {
+    const base = import.meta.env.BASE_URL;
+
+    womanFBXAssetsPromise = Promise.all([
+      loadFBX(`${base}models/characters/woman-typing.fbx`),
+      loadFBX(`${base}models/characters/woman-walking.fbx`),
+      loadFBX(`${base}models/characters/woman-talking.fbx`)
       ])
         .then(([typing, walking, talking]) => {
           return { typing, walking, talking };
@@ -154,7 +158,7 @@ export function createOffice(container, employees, onSelect) {
   // ==========================================
 
   officeLoader.load(
-    '/models/office/isometric_office.glb',
+  `${import.meta.env.BASE_URL}models/office/isometric_office.glb`,
 
     (gltf) => {
       const officeRoot = gltf.scene;
