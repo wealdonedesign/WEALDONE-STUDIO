@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const allowedOrigins = new Set([
   "http://localhost:5173",
+  "https://wealdonedesign.github.io",
 ]);
 
 Deno.serve(async (req) => {
