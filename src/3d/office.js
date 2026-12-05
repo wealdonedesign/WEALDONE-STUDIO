@@ -86,72 +86,70 @@ export function createOffice(container, employees, onSelect) {
   // LOADERS
   // ==========================================
 
+  
+  // ==========================================
+  // LOADERS + SHARED FBX CACHE
+  // ==========================================
+
   const officeLoader = new GLTFLoader();
   const fbxLoader = new FBXLoader();
 
-  let fbxAssetsPromise = null;
-  let womanFBXAssetsPromise = null;
+  const fbxAssetPromises = {
+    male: {},
+    female: {}
+  };
 
   function loadFBX(path) {
     return new Promise((resolve, reject) => {
-      fbxLoader.load(
-        path,
-        resolve,
-        undefined,
-        reject
-      );
+      fbxLoader.load(path, resolve, undefined, reject);
     });
   }
 
-  // ==========================================
-  // LOAD MALE FBX ASSETS
-  // ==========================================
+  function getFBXAsset(gender, animationName = 'typing') {
+    const files = {
+      male: {
+        typing: 'typing.fbx',
+        walking: 'walking.fbx',
+        talking: 'talking.fbx'
+      },
+      female: {
+        typing: 'woman-typing.fbx',
+        walking: 'woman-walking.fbx',
+        talking: 'woman-talking.fbx'
+      }
+    };
 
-  function getFBXAssets() {
-  if (!fbxAssetsPromise) {
-    const base = import.meta.env.BASE_URL;
+    const filename = files[gender]?.[animationName];
 
-    fbxAssetsPromise = Promise.all([
-      loadFBX(`${base}models/characters/typing.fbx`),
-      loadFBX(`${base}models/characters/walking.fbx`),
-      loadFBX(`${base}models/characters/talking.fbx`)
-      ])
-        .then(([typing, walking, talking]) => {
-          return { typing, walking, talking };
-        })
-        .catch((error) => {
-          fbxAssetsPromise = null;
-          throw error;
-        });
+    if (!filename) {
+      return Promise.reject(
+        new Error(`Animasi tidak dikenal: ${gender}/${animationName}`)
+      );
     }
 
-    return fbxAssetsPromise;
-  }
+    const cache = fbxAssetPromises[gender];
 
-  // ==========================================
-  // LOAD FEMALE FBX ASSETS
-  // ==========================================
+    if (!cache[animationName]) {
+      const path =
+        `${import.meta.env.BASE_URL}models/characters/${filename}`;
 
-  function getWomanFBXAssets() {
-  if (!womanFBXAssetsPromise) {
-    const base = import.meta.env.BASE_URL;
-
-    womanFBXAssetsPromise = Promise.all([
-      loadFBX(`${base}models/characters/woman-typing.fbx`),
-      loadFBX(`${base}models/characters/woman-walking.fbx`),
-      loadFBX(`${base}models/characters/woman-talking.fbx`)
-      ])
-        .then(([typing, walking, talking]) => {
-          return { typing, walking, talking };
-        })
-        .catch((error) => {
-          womanFBXAssetsPromise = null;
-          throw error;
-        });
+      cache[animationName] = loadFBX(path).catch((error) => {
+        delete cache[animationName];
+        throw error;
+      });
     }
 
-    return womanFBXAssetsPromise;
+    return cache[animationName];
   }
+
+  function getFBXAssets(animationName = 'typing') {
+    return getFBXAsset('male', animationName);
+  }
+
+  function getWomanFBXAssets(animationName = 'typing') {
+    return getFBXAsset('female', animationName);
+  }
+
 
   // ==========================================
   // LOAD OFFICE MODEL
