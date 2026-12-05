@@ -425,7 +425,7 @@ function updateCharacterSettings(worker, settings) {
     const name = employee[0] || `Employee ${index + 1}`;
 
     try {
-      const { typing, walking, talking } = await getAssets();
+      const typing = await getAssets('typing');
 
       // Gunakan model typing sebagai model utama
       const character = cloneSkeleton(typing);
@@ -552,18 +552,15 @@ character.traverse((child) => {
 
       root.updateMatrixWorld(true);
 
+      
       // ======================================
-      // ANIMATION CLIPS
+      // INITIAL ANIMATION — TYPING
       // ======================================
 
       const typingClip = typing.animations[0];
-      const walkingClip = walking.animations[0];
-      const talkingClip = talking.animations[0];
 
-      if (!typingClip || !walkingClip || !talkingClip) {
-        throw new Error(
-          'Salah satu file FBX tidak memiliki animation clip'
-        );
+      if (!typingClip) {
+        throw new Error('Typing animation tidak ditemukan');
       }
 
       // ======================================
@@ -573,9 +570,7 @@ character.traverse((child) => {
       const mixer = new THREE.AnimationMixer(character);
 
       const actions = {
-        typing: mixer.clipAction(typingClip),
-        walking: mixer.clipAction(walkingClip),
-        talking: mixer.clipAction(talkingClip)
+        typing: mixer.clipAction(typingClip)
       };
 
       actions.typing.play();
@@ -587,7 +582,23 @@ character.traverse((child) => {
       workerData.mixer = mixer;
       workerData.actions = actions;
       workerData.activeAnimation = 'typing';
+      workerData.requestedAnimation = 'typing';
       workerData.character = character;
+      workerData.loadingAnimations = {};
+
+      // Muat animasi tambahan hanya saat diperlukan
+      workerData.loadAnimation = async (animationName) => {
+        const asset = await getAssets(animationName);
+        const clip = asset.animations[0];
+
+        if (!clip) {
+          throw new Error(
+            `${animationName} animation tidak ditemukan`
+          );
+        }
+
+        return mixer.clipAction(clip);
+      };
 
       root.updateMatrixWorld(true);
       
@@ -1168,26 +1179,61 @@ controlPanel.querySelector('#saveWorker')
 // EMPLOYEE ACTIVITY SYSTEM
 // ========================================
 
+
 function setWorkerAnimation(worker, animationName) {
-  if (!worker.actions) return;
+  if (!worker || !worker.actions || !worker.mixer) return;
+
+  worker.requestedAnimation = animationName;
+
   if (worker.activeAnimation === animationName) return;
 
-  const next = worker.actions[animationName];
-  if (!next) return;
+  const activateAnimation = (next) => {
+    if (worker.requestedAnimation !== animationName) return;
+    if (worker.activeAnimation === animationName) return;
 
-  const current = worker.actions[worker.activeAnimation];
+    const current = worker.actions[worker.activeAnimation];
 
-  next.reset();
-  next.fadeIn(0.3);
-  next.play();
+    next.reset();
+    next.fadeIn(0.3);
+    next.play();
 
-  if (current && current !== next) {
-    current.fadeOut(0.3);
+    if (current && current !== next) {
+      current.fadeOut(0.3);
+    }
+
+    worker.actions[animationName] = next;
+    worker.activeAnimation = animationName;
+  };
+
+  // Animasi sudah pernah dimuat
+  const existingAction = worker.actions[animationName];
+
+  if (existingAction) {
+    activateAnimation(existingAction);
+    return;
   }
 
-  worker.activeAnimation = animationName;
-}
+  // Cegah pemuatan ganda
+  if (worker.loadingAnimations?.[animationName]) return;
 
+  if (!worker.loadAnimation) return;
+
+  worker.loadingAnimations[animationName] = worker
+    .loadAnimation(animationName)
+    .then((action) => {
+      worker.actions[animationName] = action;
+      activateAnimation(action);
+    })
+    .catch((error) => {
+      console.error(
+        `Gagal memuat animasi ${animationName}:`,
+        error
+      );
+    })
+    .finally(() => {
+      delete worker.loadingAnimations[animationName];
+    });
+}
 
 // CEO memberikan tugas kepada karyawan
 function assignWorkerTask(index, task) {
