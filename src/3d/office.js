@@ -43,7 +43,7 @@ export function createOffice(container, employees, onSelect) {
     alpha: false
   });
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -75,7 +75,7 @@ export function createOffice(container, employees, onSelect) {
   const key = new THREE.DirectionalLight('#fff1d8', 3.2);
   key.position.set(8, 16, 10);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1024, 1024);
   scene.add(key);
 
   const fill = new THREE.PointLight('#5a9dff', 45, 30);
