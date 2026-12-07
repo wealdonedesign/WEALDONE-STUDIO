@@ -757,17 +757,18 @@ settings: isFemale
   );
   }
 
-  return createFBXWorker(
+    return createFBXWorker(
     index,
     employee,
     root,
     targetHeight,
     workerData
   );
+}
 
-  // ==========================================
-  // CREATE 10 EMPLOYEES
-  // ==========================================
+// ==========================================
+// CREATE 10 EMPLOYEES
+// ==========================================
 
   // ==========================================
 // STAGGERED EMPLOYEE LOADING
@@ -1488,5 +1489,4 @@ function updateWorkerActivities(elapsed, delta) {
       }
     }
   };
-}
 }
