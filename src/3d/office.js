@@ -748,40 +748,55 @@ settings: isFemale
     // ========================================
 
     if (isFemale) {
-      createWomanFBXWorker(
-        index,
-        employee,
-        root,
-        targetHeight,
-        workerData
-      );
-
-      return;
-    }
-
-    createFBXWorker(
-      index,
-      employee,
-      root,
-      targetHeight,
-      workerData
-    );
+  return createWomanFBXWorker(
+    index,
+    employee,
+    root,
+    targetHeight,
+    workerData
+  );
   }
+
+  return createFBXWorker(
+    index,
+    employee,
+    root,
+    targetHeight,
+    workerData
+  );
 
   // ==========================================
   // CREATE 10 EMPLOYEES
   // ==========================================
 
-  employees.slice(0, 10).forEach((employee, index) => {
+  // ==========================================
+// STAGGERED EMPLOYEE LOADING
+// ==========================================
+
+async function loadEmployeesSequentially() {
+  const employeeList = employees.slice(0, 10);
+
+  for (let index = 0; index < employeeList.length; index++) {
+    const employee = employeeList[index];
     const position = stationPositions[index] || [0, 0];
 
-    createWorker(
+    await createWorker(
       index,
       employee,
       position[0],
       position[1]
     );
-  });
+
+    // Beri browser kesempatan menggambar frame berikutnya
+    await new Promise((resolve) => {
+      requestAnimationFrame(resolve);
+    });
+  }
+
+  console.log('WEALDONE: 10 karyawan berhasil dimuat.');
+}
+
+loadEmployeesSequentially();
 
   // ==========================================
   // MALE CHARACTER CONTROL PANEL
@@ -1473,4 +1488,5 @@ function updateWorkerActivities(elapsed, delta) {
       }
     }
   };
+}
 }
